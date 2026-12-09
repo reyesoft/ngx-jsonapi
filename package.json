@@ -166,7 +166,7 @@
     "prettier": "3.0.0",
     "protractor": "7.0.0",
     "reflect-metadata": "0.1.9",
-    "reyesoft-ci": "1.1.2",
+    "reyesoft-ci": "2.0.0",
     "rimraf": "2.5.4",
     "rollup": "0.50.0",
     "rxjs-tslint-rules": "4.7.2",
