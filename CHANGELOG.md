@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
--   Migrate to Angular 22, TypeScript 6 and rxjs 7. Peer dependencies now require Angular `^22.0.0`; consumers on Angular 16/17 must stay on 2.4.x.
+-   Build with Angular 22, TypeScript 6 and rxjs 7. The library supports Angular 17 to 22 (checked by building an app with each version); Angular 16 is no longer supported.
+-   Peer dependencies only list the packages the library imports (`@angular/core`, `@angular/common`, `rxjs`, `dexie`, `lodash-es`).
 -   `dexie` peer dependency `^4.0.0` (was `^2.0.4`) and `lodash-es` `^4.17.21`.
 -   Node `^22.22.3 || >=24` is required to build the project.
 
