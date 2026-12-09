@@ -1,6 +1,5 @@
 {
     "compilerOptions": {
-        "downlevelIteration": true,
         "importHelpers": true,
         "strictNullChecks": true,
         "sourceMap": true,
@@ -10,11 +9,10 @@
         "outDir": "../out-tsc/app",
         "target": "es2015",
         "module": "esnext",
-        "baseUrl": "",
         "rootDir": "./",
         "paths": {
             "ngx-jsonapi": ["./src"],
-            "ngx-jsonapi-lib": ["dist/ngx-jsonapi-lib"]
+            "ngx-jsonapi-lib": ["./dist/ngx-jsonapi-lib"]
         },
         "strict": false,
         "useDefineForClassFields": false

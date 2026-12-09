@@ -1,6 +1,6 @@
 {
     "compilerOptions": {
-        "downlevelIteration": true,
+        "strict": false,
         "sourceMap": true,
         "declaration": false,
         "moduleResolution": "bundler",
@@ -9,7 +9,6 @@
         "target": "ES2022",
         "module": "es2020",
         "types": [],
-        "baseUrl": ".",
         "rootDir": "../",
         "paths": {
             "ngx-jsonapi": ["../projects/ngx-jsonapi-lib/src/public_api"],

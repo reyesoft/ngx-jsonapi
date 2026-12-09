@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "strict": false,
         "sourceMap": true,
         "declaration": false,
         "moduleResolution": "node",
@@ -9,7 +10,6 @@
         "module": "commonjs",
         "target": "es6",
         "types": ["jest"],
-        "baseUrl": ".",
         "rootDir": "../",
         "paths": {
             "ngx-jsonapi": ["../src"]
