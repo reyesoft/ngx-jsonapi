@@ -8,10 +8,12 @@
                 <th>URI</th>
             </tr>
         </thead>
-        <tr *ngFor="let photo of photos.data">
+        @for (photo of photos.data; track photo) {
+        <tr>
             <td>{{ photo.id }}</td>
             <td>{{ photo.attributes.title }}</td>
             <td>{{ photo.attributes.uri }}</td>
         </tr>
+        }
     </table>
 </div>

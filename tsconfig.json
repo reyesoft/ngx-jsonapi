@@ -1,41 +1,29 @@
 {
     "compilerOptions": {
-      "downlevelIteration": true,
-      "importHelpers": true,
-      "strictNullChecks": true,
-      "sourceMap": true,
-      "declaration": false,
-      "moduleResolution": "bundler",
-      "experimentalDecorators": true,
-      "lib": [
-        "es2017",
-        "dom"
-      ],
-      "outDir": "../out-tsc/app",
-      "target": "es2015",
-      "module": "esnext",
-      "baseUrl": "",
-      "rootDir": "./",
-      "paths": {
-        "ngx-jsonapi": [
-          "./src"
-        ],
-        "ngx-jsonapi-lib": [
-          "dist/ngx-jsonapi-lib"
-        ]
-      },
-      "strict": false,
-      "useDefineForClassFields": false
+        "downlevelIteration": true,
+        "importHelpers": true,
+        "strictNullChecks": true,
+        "sourceMap": true,
+        "declaration": false,
+        "moduleResolution": "bundler",
+        "experimentalDecorators": true,
+        "outDir": "../out-tsc/app",
+        "target": "es2015",
+        "module": "esnext",
+        "baseUrl": "",
+        "rootDir": "./",
+        "paths": {
+            "ngx-jsonapi": ["./src"],
+            "ngx-jsonapi-lib": ["dist/ngx-jsonapi-lib"]
+        },
+        "strict": false,
+        "useDefineForClassFields": false
     },
     "angularCompilerOptions": {
         "enableIvy": true,
         "compilationMode": "partial"
     },
-    "exclude": [
-        "node_modules",
-        "**/*/node_modules",
-        "src/schematics/src/*/files/**/*"
-    ],
+    "exclude": ["node_modules", "**/*/node_modules", "src/schematics/src/*/files/**/*"],
     "compileOnSave": false,
     "buildOnSave": false,
     "atom": {
