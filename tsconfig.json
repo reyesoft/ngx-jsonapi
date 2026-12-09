@@ -5,7 +5,7 @@
       "strictNullChecks": true,
       "sourceMap": true,
       "declaration": false,
-      "moduleResolution": "node",
+      "moduleResolution": "bundler",
       "experimentalDecorators": true,
       "lib": [
         "es2017",
