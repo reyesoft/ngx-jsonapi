@@ -10,7 +10,7 @@ import { DocumentResource } from '../document-resource';
 import { Resource } from '../resource';
 import { Http as JsonapiHttpImported } from '../sources/http.service';
 import { JsonapiConfig } from '../jsonapi-config';
-import { Observable, BehaviorSubject, of as observableOf } from 'rxjs';
+import { Observable, BehaviorSubject, of as observableOf, lastValueFrom } from 'rxjs';
 import { Service } from '../service';
 import { ClassProvider, Injector } from '@angular/core';
 
@@ -92,24 +92,21 @@ describe('core methods', () => {
         let test_service: TestService = new TestService();
         let http_request_spy: jest.SpyInstance = jest.spyOn(HttpClient.prototype, 'request');
 
-        await test_service
-            .get('1', { fields: { test_resources: ['optional'] } })
-            .toPromise()
-            .then((resource) => {
-                expect(resource?.type).toBe('test_resources');
-                expect(resource?.id).toBe('1');
-                expect(resource?.attributes?.name).toBeFalsy();
-                expect(resource?.attributes?.optional).toBe('optional attribute value');
-                let request: any = {
-                    body: null,
-                    headers: expect.anything()
-                };
-                expect(http_request_spy).toHaveBeenCalledWith(
-                    'get',
-                    'http://yourdomain/api/v1/test_resources/1?fields[test_resources]=optional',
-                    request
-                );
-            });
+        await lastValueFrom(test_service.get('1', { fields: { test_resources: ['optional'] } })).then((resource) => {
+            expect(resource?.type).toBe('test_resources');
+            expect(resource?.id).toBe('1');
+            expect(resource?.attributes?.name).toBeFalsy();
+            expect(resource?.attributes?.optional).toBe('optional attribute value');
+            let request: any = {
+                body: null,
+                headers: expect.anything()
+            };
+            expect(http_request_spy).toHaveBeenCalledWith(
+                'get',
+                'http://yourdomain/api/v1/test_resources/1?fields[test_resources]=optional',
+                request
+            );
+        });
     });
 
     it(`when requesting a resource with optional attributes, the incoming attributes should be merged with cached ones`, async () => {
@@ -124,37 +121,33 @@ describe('core methods', () => {
         let test_service: TestService = new TestService();
         let http_request_spy: jest.SpyInstance = jest.spyOn(HttpClient.prototype, 'request');
 
-        await test_service
-            .get('1')
-            .toPromise()
-            .then(async (resource) => {
-                expect(resource.type).toBe('test_resources');
-                expect(resource.id).toBe('1');
-                expect(resource.attributes.name).toBe('test_name');
-                // @todo why? memory will not remove attributes if are not sent by server
-                // for example two different requests with different list of fields (one request remove attributes of the another resource)
-                // expect(resource.attributes.optional).toBeFalsy();
+        await lastValueFrom(test_service.get('1')).then(async (resource) => {
+            expect(resource.type).toBe('test_resources');
+            expect(resource.id).toBe('1');
+            expect(resource.attributes.name).toBe('test_name');
+            // @todo why? memory will not remove attributes if are not sent by server
+            // for example two different requests with different list of fields (one request remove attributes of the another resource)
+            // expect(resource.attributes.optional).toBeFalsy();
 
-                let request: any = {
-                    body: null,
-                    headers: expect.anything()
-                };
-                expect(http_request_spy).toHaveBeenCalledWith('get', 'http://yourdomain/api/v1/test_resources/1', request);
-                await test_service
-                    .get('1', { fields: { test_resources: ['optional'] } })
-                    .toPromise()
-                    .then((resource_with_optional_attribute) => {
-                        expect(resource_with_optional_attribute.type).toBe('test_resources');
-                        expect(resource_with_optional_attribute.id).toBe('1');
-                        expect(resource_with_optional_attribute.attributes.name).toBe('test_name');
-                        expect(resource_with_optional_attribute.attributes.optional).toBe('optional attribute value');
+            let request: any = {
+                body: null,
+                headers: expect.anything()
+            };
+            expect(http_request_spy).toHaveBeenCalledWith('get', 'http://yourdomain/api/v1/test_resources/1', request);
+            await lastValueFrom(test_service.get('1', { fields: { test_resources: ['optional'] } })).then(
+                (resource_with_optional_attribute) => {
+                    expect(resource_with_optional_attribute.type).toBe('test_resources');
+                    expect(resource_with_optional_attribute.id).toBe('1');
+                    expect(resource_with_optional_attribute.attributes.name).toBe('test_name');
+                    expect(resource_with_optional_attribute.attributes.optional).toBe('optional attribute value');
 
-                        expect(http_request_spy).toHaveBeenCalledWith(
-                            'get',
-                            'http://yourdomain/api/v1/test_resources/1?fields[test_resources]=optional',
-                            request
-                        );
-                    });
-            });
+                    expect(http_request_spy).toHaveBeenCalledWith(
+                        'get',
+                        'http://yourdomain/api/v1/test_resources/1?fields[test_resources]=optional',
+                        request
+                    );
+                }
+            );
+        });
     });
 });

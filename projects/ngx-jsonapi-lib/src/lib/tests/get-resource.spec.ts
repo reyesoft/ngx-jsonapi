@@ -10,7 +10,7 @@ import { DocumentResource } from '../document-resource';
 import { Resource } from '../resource';
 import { Http as JsonapiHttpImported } from '../sources/http.service';
 import { JsonapiConfig } from '../jsonapi-config';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, lastValueFrom } from 'rxjs';
 import { Service } from '../service';
 import { map, toArray, tap } from 'rxjs/operators';
 
@@ -82,9 +82,8 @@ describe('core methods', () => {
         test_response_subject.next(new HttpResponse({ body: test_resource.toObject() }));
 
         let resource: Resource | undefined;
-        let emmits: any = await test_service
-            .get('1')
-            .pipe(
+        let emmits: any = await lastValueFrom(
+            test_service.get('1').pipe(
                 tap((emmit) => {
                     resource = emmit;
                 }),
@@ -93,7 +92,7 @@ describe('core methods', () => {
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emmits[0].loaded).toBe(false);
         expect(emmits[0].source).toBe('new');
         expect(emmits[1].loaded).toBe(true);
@@ -167,28 +166,25 @@ describe('core methods', () => {
             })
         );
 
-        await test_service
-            .get('1', { include: ['test_resource.test_resource'] })
-            .toPromise()
-            .then((resource) => {
-                expect(test_resource.type).toBe('test_resources');
-                expect(test_resource.id).toBe('1');
-                expect(resource.attributes.name).toBe('test_name');
-                expect(resource.relationships.test_resource instanceof DocumentResource).toBeTruthy();
-                expect(resource.relationships.test_resources instanceof DocumentCollection).toBeTruthy();
-                // Verifica solo propiedades simples para evitar referencias circulares
-                expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.id).toBe('2');
-                expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.attributes?.name).toBe('test_name_2');
-                const rel3 = (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find(
-                    (related_resource) => related_resource.id === '3'
-                );
-                expect(rel3).toBeTruthy();
-                expect(rel3?.attributes?.name).toBe('test_name_3');
-                let has_one_relationship: Resource | null | undefined = (<DocumentResource>resource?.relationships?.test_resource)?.data;
-                let has_many_relationship: Array<Resource> = (<DocumentCollection>resource?.relationships?.test_resources)?.data ?? [];
-                expect((<TestResource>has_one_relationship?.relationships?.test_resource?.data)?.id).toBe('4');
-                expect((<TestResource>has_many_relationship[0]?.relationships?.test_resources?.data?.[0])?.id).toBe('4');
-            });
+        await lastValueFrom(test_service.get('1', { include: ['test_resource.test_resource'] })).then((resource) => {
+            expect(test_resource.type).toBe('test_resources');
+            expect(test_resource.id).toBe('1');
+            expect(resource.attributes.name).toBe('test_name');
+            expect(resource.relationships.test_resource instanceof DocumentResource).toBeTruthy();
+            expect(resource.relationships.test_resources instanceof DocumentCollection).toBeTruthy();
+            // Verifica solo propiedades simples para evitar referencias circulares
+            expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.id).toBe('2');
+            expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.attributes?.name).toBe('test_name_2');
+            const rel3 = (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find(
+                (related_resource) => related_resource.id === '3'
+            );
+            expect(rel3).toBeTruthy();
+            expect(rel3?.attributes?.name).toBe('test_name_3');
+            let has_one_relationship: Resource | null | undefined = (<DocumentResource>resource?.relationships?.test_resource)?.data;
+            let has_many_relationship: Array<Resource> = (<DocumentCollection>resource?.relationships?.test_resources)?.data ?? [];
+            expect((<TestResource>has_one_relationship?.relationships?.test_resource?.data)?.id).toBe('4');
+            expect((<TestResource>has_many_relationship[0]?.relationships?.test_resources?.data?.[0])?.id).toBe('4');
+        });
     });
 
     it(`resource should have the correct hasOne and hasMany relationships corresponding to the back end response's included resources`, async () => {
@@ -239,38 +235,29 @@ describe('core methods', () => {
             })
         );
 
-        await test_service
-            .get('1', { include: ['test_resource', 'test_resources'] })
-            .toPromise()
-            .then((resource) => {
-                expect(resource.type).toBe('test_resources');
-                expect(resource.id).toBe('1');
-                expect(resource.attributes.name).toBe('test_name');
-                expect(resource.relationships.test_resource instanceof DocumentResource).toBeTruthy();
-                expect(resource.relationships.test_resources instanceof DocumentCollection).toBeTruthy();
-                expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.id).toBe('2');
-                expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.attributes?.name).toBe('test_name_2');
-                expect(
-                    (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find(
-                        (related_resource) => related_resource.id === '3'
-                    )
-                ).toBeTruthy();
-                expect(
-                    (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find(
-                        (related_resource) => related_resource.id === '3'
-                    )?.attributes?.name
-                ).toBe('test_name_3');
-                expect(
-                    (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find(
-                        (related_resource) => related_resource.id === '4'
-                    )
-                ).toBeTruthy();
-                expect(
-                    (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find(
-                        (related_resource) => related_resource.id === '4'
-                    )?.attributes?.name
-                ).toBe('test_name_4');
-            });
+        await lastValueFrom(test_service.get('1', { include: ['test_resource', 'test_resources'] })).then((resource) => {
+            expect(resource.type).toBe('test_resources');
+            expect(resource.id).toBe('1');
+            expect(resource.attributes.name).toBe('test_name');
+            expect(resource.relationships.test_resource instanceof DocumentResource).toBeTruthy();
+            expect(resource.relationships.test_resources instanceof DocumentCollection).toBeTruthy();
+            expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.id).toBe('2');
+            expect((<DocumentResource>resource?.relationships?.test_resource)?.data?.attributes?.name).toBe('test_name_2');
+            expect(
+                (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find((related_resource) => related_resource.id === '3')
+            ).toBeTruthy();
+            expect(
+                (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find((related_resource) => related_resource.id === '3')
+                    ?.attributes?.name
+            ).toBe('test_name_3');
+            expect(
+                (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find((related_resource) => related_resource.id === '4')
+            ).toBeTruthy();
+            expect(
+                (<DocumentCollection>resource?.relationships?.test_resources)?.data?.find((related_resource) => related_resource.id === '4')
+                    ?.attributes?.name
+            ).toBe('test_name_4');
+        });
     });
 
     it(`if the back end sends a hasOne relationship with a null data property, it should be set as null in the resulting resource`, async () => {
@@ -283,14 +270,11 @@ describe('core methods', () => {
         let test_service: TestService = new TestService();
         test_response_subject.next(new HttpResponse({ body: { data: test_resource } }));
 
-        await test_service
-            .get('1')
-            .toPromise()
-            .then((resource) => {
-                expect(resource.type).toBe('test_resources');
-                expect(resource.id).toBe('1');
-                expect(resource.attributes.name).toBe('test_name');
-                expect(resource.relationships.test_resource.data).toEqual(null);
-            });
+        await lastValueFrom(test_service.get('1')).then((resource) => {
+            expect(resource.type).toBe('test_resources');
+            expect(resource.id).toBe('1');
+            expect(resource.attributes.name).toBe('test_name');
+            expect(resource.relationships.test_resource.data).toEqual(null);
+        });
     });
 });
