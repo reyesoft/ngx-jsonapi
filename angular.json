@@ -57,18 +57,18 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "ngx-jsonapi:build"
+            "buildTarget": "ngx-jsonapi:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "ngx-jsonapi:build:production"
+              "buildTarget": "ngx-jsonapi:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "ngx-jsonapi:build"
+            "buildTarget": "ngx-jsonapi:build"
           }
         }
       }
