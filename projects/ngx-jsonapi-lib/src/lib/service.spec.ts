@@ -9,7 +9,7 @@ import { CacheMemory } from './services/cachememory';
 import { Http as JsonapiHttpImported } from './sources/http.service';
 import { HttpClient, HttpEvent, HttpHandler, HttpRequest, HttpResponse } from '@angular/common/http';
 import { JsonapiConfig } from './jsonapi-config';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, lastValueFrom } from 'rxjs';
 import { TestFactory } from './tests/factories/test-factory';
 import { Author, AuthorsService } from './tests/factories/authors.service';
 import { Book, BooksService } from './tests/factories/books.service';
@@ -131,9 +131,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     tap((emit) => {
                         if (emit.data.length > 0) {
                             expect(emit.data[0].relationships).toHaveProperty('photos');
@@ -149,7 +148,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -162,7 +161,7 @@ for (let store_cache_method of store_cache_methods) {
                 })
             );
             booksService.collections_ttl = 5; // live
-            await booksService.all().toPromise();
+            await lastValueFrom(booksService.all());
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
             let expected: Array<{
@@ -178,9 +177,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     map((emit) => {
                         return {
                             builded: emit.builded,
@@ -190,7 +188,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(0);
         });
@@ -203,7 +201,7 @@ for (let store_cache_method of store_cache_methods) {
                 })
             );
             booksService.collections_ttl = 5; // live
-            await booksService.all({ store_cache_method: store_cache_method }).toPromise();
+            await lastValueFrom(booksService.all({ store_cache_method: store_cache_method }));
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
             let expected: Array<{
@@ -220,9 +218,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ ttl: 0, store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ ttl: 0, store_cache_method: store_cache_method }).pipe(
                     map((emit) => {
                         return {
                             builded: emit.builded,
@@ -232,7 +229,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -245,7 +242,7 @@ for (let store_cache_method of store_cache_methods) {
                 })
             );
             booksService.collections_ttl = 0; // dead
-            await booksService.all({ store_cache_method: store_cache_method }).toPromise();
+            await lastValueFrom(booksService.all({ store_cache_method: store_cache_method }));
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
             let expected: Array<{
@@ -262,9 +259,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     tap((emit) => {
                         if (emit.data.length > 0) {
                             expect(emit.data[0].relationships).toHaveProperty('photos');
@@ -280,7 +276,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -293,7 +289,7 @@ for (let store_cache_method of store_cache_methods) {
                 })
             );
             booksService.collections_ttl = 5; // live
-            await booksService.all({ store_cache_method: store_cache_method }).toPromise();
+            await lastValueFrom(booksService.all({ store_cache_method: store_cache_method }));
             let cachememory: CacheMemory = CacheMemory.getInstance(); // kill only memory cache
             (cachememory as any).resources = {}; // kill memory cache
             (cachememory as any).collections = {}; // kill memory cache
@@ -324,9 +320,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     tap((emit) => {
                         if (emit.data.length > 0) {
                             expect(emit.data[0].relationships).toHaveProperty('photos');
@@ -352,7 +347,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(0);
         });
@@ -365,12 +360,12 @@ for (let store_cache_method of store_cache_methods) {
                 })
             );
             booksService.collections_ttl = 5; // live
-            await booksService
-                .all({
+            await lastValueFrom(
+                booksService.all({
                     store_cache_method: store_cache_method,
                     include: ['author']
                 })
-                .toPromise();
+            );
             let cachememory: CacheMemory = CacheMemory.getInstance(); // kill only memory cache
             (cachememory as any).resources = {}; // kill memory cache
             (cachememory as any).collections = {}; // kill memory cache
@@ -401,9 +396,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     map((emit) => {
                         if (emit.data.length > 0) {
                             return {
@@ -423,7 +417,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(0);
         });
@@ -437,7 +431,7 @@ for (let store_cache_method of store_cache_methods) {
             );
             // booksService.collections_ttl debe ser asignado a 0 en vez de usar delete
             booksService.collections_ttl = 0; // dead
-            await booksService.all({ store_cache_method: store_cache_method }).toPromise();
+            await lastValueFrom(booksService.all({ store_cache_method: store_cache_method }));
             CacheMemory.getInstance().deprecateCollections('');
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
@@ -455,9 +449,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     map((emit) => {
                         return {
                             builded: emit.builded,
@@ -467,7 +460,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -481,7 +474,7 @@ for (let store_cache_method of store_cache_methods) {
             );
             // booksService.collections_ttl debe ser asignado a 0 en vez de usar delete
             booksService.collections_ttl = 0; // dead
-            await booksService.all({ store_cache_method: store_cache_method }).toPromise();
+            await lastValueFrom(booksService.all({ store_cache_method: store_cache_method }));
             CacheMemory.getInstance().deprecateCollections('');
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
@@ -499,9 +492,8 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({ store_cache_method: store_cache_method })
-                .pipe(
+            }> = await lastValueFrom(
+                booksService.all({ store_cache_method: store_cache_method }).pipe(
                     map((emit) => {
                         return {
                             builded: emit.builded,
@@ -511,7 +503,7 @@ for (let store_cache_method of store_cache_methods) {
                     }),
                     toArray()
                 )
-                .toPromise();
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -563,22 +555,23 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({
-                    include: ['author', 'author.books'],
-                    store_cache_method: store_cache_method
-                })
-                .pipe(
-                    map((emit) => {
-                        return {
-                            builded: emit.builded,
-                            loaded: emit.loaded,
-                            source: emit.source
-                        };
-                    }),
-                    toArray()
-                )
-                .toPromise();
+            }> = await lastValueFrom(
+                booksService
+                    .all({
+                        include: ['author', 'author.books'],
+                        store_cache_method: store_cache_method
+                    })
+                    .pipe(
+                        map((emit) => {
+                            return {
+                                builded: emit.builded,
+                                loaded: emit.loaded,
+                                source: emit.source
+                            };
+                        }),
+                        toArray()
+                    )
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -606,12 +599,12 @@ for (let store_cache_method of store_cache_methods) {
             test_response_subject.next(new HttpResponse(http_response));
             // booksService.collections_ttl debe ser asignado a 0 en vez de usar delete
             booksService.collections_ttl = 0; // dead
-            await booksService
-                .all({
+            await lastValueFrom(
+                booksService.all({
                     include: ['author', 'author.books'],
                     store_cache_method: store_cache_method
                 })
-                .toPromise();
+            );
             CacheMemory.getInstance().deprecateCollections('');
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
@@ -629,36 +622,37 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({
-                    include: ['author', 'author.books'],
-                    store_cache_method: store_cache_method
-                })
-                .pipe(
-                    map((emit) => {
-                        if (
-                            emit.data[0].relationships.author &&
-                            emit.data[0].relationships.author.data &&
-                            emit.data[0].relationships.author.data.relationships &&
-                            emit.data[0].relationships.author.data.relationships.books &&
-                            emit.data[0].relationships.author.data.relationships.books.data &&
-                            emit.data[0].relationships.author.data.relationships.books.data[0]
-                        ) {
-                            expect(emit.data[0].relationships.author.data.relationships.books.data[0].id).toBe('book_123');
-                            expect(emit.data[0].relationships.author.data.relationships.books.data[0].attributes.title).toBe(
-                                'The Nested Book'
-                            );
-                        }
+            }> = await lastValueFrom(
+                booksService
+                    .all({
+                        include: ['author', 'author.books'],
+                        store_cache_method: store_cache_method
+                    })
+                    .pipe(
+                        map((emit) => {
+                            if (
+                                emit.data[0].relationships.author &&
+                                emit.data[0].relationships.author.data &&
+                                emit.data[0].relationships.author.data.relationships &&
+                                emit.data[0].relationships.author.data.relationships.books &&
+                                emit.data[0].relationships.author.data.relationships.books.data &&
+                                emit.data[0].relationships.author.data.relationships.books.data[0]
+                            ) {
+                                expect(emit.data[0].relationships.author.data.relationships.books.data[0].id).toBe('book_123');
+                                expect(emit.data[0].relationships.author.data.relationships.books.data[0].attributes.title).toBe(
+                                    'The Nested Book'
+                                );
+                            }
 
-                        return {
-                            builded: emit.builded,
-                            loaded: emit.loaded,
-                            source: emit.source
-                        };
-                    }),
-                    toArray()
-                )
-                .toPromise();
+                            return {
+                                builded: emit.builded,
+                                loaded: emit.loaded,
+                                source: emit.source
+                            };
+                        }),
+                        toArray()
+                    )
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -686,12 +680,12 @@ for (let store_cache_method of store_cache_methods) {
             test_response_subject.next(new HttpResponse(http_response));
             // booksService.collections_ttl debe ser asignado a 0 en vez de usar delete
             booksService.collections_ttl = 0; // dead
-            await booksService
-                .all({
+            await lastValueFrom(
+                booksService.all({
                     include: ['author', 'author.books'],
                     store_cache_method: store_cache_method
                 })
-                .toPromise();
+            );
             // CacheMemory.getInstance().deprecateCollections('');
 
             let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
@@ -709,36 +703,37 @@ for (let store_cache_method of store_cache_methods) {
                 builded: boolean;
                 loaded: boolean;
                 source: SourceType;
-            }> = await booksService
-                .all({
-                    include: ['author', 'author.books'],
-                    store_cache_method: store_cache_method
-                })
-                .pipe(
-                    map((emit) => {
-                        if (
-                            emit.data[0].relationships.author &&
-                            emit.data[0].relationships.author.data &&
-                            emit.data[0].relationships.author.data.relationships &&
-                            emit.data[0].relationships.author.data.relationships.books &&
-                            emit.data[0].relationships.author.data.relationships.books.data &&
-                            emit.data[0].relationships.author.data.relationships.books.data[0]
-                        ) {
-                            expect(emit.data[0].relationships.author.data.relationships.books.data[0].id).toBe('book_123');
-                            expect(emit.data[0].relationships.author.data.relationships.books.data[0].attributes.title).toBe(
-                                'The Nested Book'
-                            );
-                        }
+            }> = await lastValueFrom(
+                booksService
+                    .all({
+                        include: ['author', 'author.books'],
+                        store_cache_method: store_cache_method
+                    })
+                    .pipe(
+                        map((emit) => {
+                            if (
+                                emit.data[0].relationships.author &&
+                                emit.data[0].relationships.author.data &&
+                                emit.data[0].relationships.author.data.relationships &&
+                                emit.data[0].relationships.author.data.relationships.books &&
+                                emit.data[0].relationships.author.data.relationships.books.data &&
+                                emit.data[0].relationships.author.data.relationships.books.data[0]
+                            ) {
+                                expect(emit.data[0].relationships.author.data.relationships.books.data[0].id).toBe('book_123');
+                                expect(emit.data[0].relationships.author.data.relationships.books.data[0].attributes.title).toBe(
+                                    'The Nested Book'
+                                );
+                            }
 
-                        return {
-                            builded: emit.builded,
-                            loaded: emit.loaded,
-                            source: emit.source
-                        };
-                    }),
-                    toArray()
-                )
-                .toPromise();
+                            return {
+                                builded: emit.builded,
+                                loaded: emit.loaded,
+                                source: emit.source
+                            };
+                        }),
+                        toArray()
+                    )
+            );
             expect(emits).toMatchObject(expected);
             expect(http_request_spy).toHaveBeenCalledTimes(1);
         });
@@ -782,7 +777,7 @@ describe('service.all() and next service.get()', () => {
             { loaded: true, source: 'server' } // emits with data received from server
         ];
 
-        let authors: DocumentCollection<Author> = await authorsService.all({ include: ['books'] }).toPromise();
+        let authors: DocumentCollection<Author> = await lastValueFrom(authorsService.all({ include: ['books'] }));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(
@@ -793,15 +788,14 @@ describe('service.all() and next service.get()', () => {
         let author_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await authorsService
-            .get(authors.data[0].id, { include: ['photos', 'books'] })
-            .pipe(
+        }> = await lastValueFrom(
+            authorsService.get(authors.data[0].id, { include: ['photos', 'books'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
 
         expect(author_emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(2);
@@ -823,7 +817,7 @@ describe('service.all() and next service.get()', () => {
             { loaded: true, source: 'server' } // emits with data received from server
         ];
 
-        let authors: DocumentCollection<Author> = await authorsService.all({ include: ['books'] }).toPromise();
+        let authors: DocumentCollection<Author> = await lastValueFrom(authorsService.all({ include: ['books'] }));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         let cachememory: CacheMemory = CacheMemory.getInstance();
@@ -840,15 +834,14 @@ describe('service.all() and next service.get()', () => {
         let author_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await authorsService
-            .get(removed_author_id, { include: ['photos', 'books'] })
-            .pipe(
+        }> = await lastValueFrom(
+            authorsService.get(removed_author_id, { include: ['photos', 'books'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
 
         expect(author_emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(2);
@@ -869,7 +862,7 @@ describe('service.all() and next service.get()', () => {
         ];
         let received_author: Author;
 
-        let authors: DocumentCollection<Author> = await authorsService.all({ include: ['books'] }).toPromise();
+        let authors: DocumentCollection<Author> = await lastValueFrom(authorsService.all({ include: ['books'] }));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         expect(authors.data[0].relationships.books.data[0].attributes).toBeTruthy();
@@ -877,16 +870,15 @@ describe('service.all() and next service.get()', () => {
         let author_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await authorsService
-            .get(authors.data[0].id)
-            .pipe(
+        }> = await lastValueFrom(
+            authorsService.get(authors.data[0].id).pipe(
                 tap((author) => (received_author = author)),
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
 
         expect(author_emits).toMatchObject(expected);
         // expect(received_author.relationships.books.data[0].attributes).toBeFalsy(); // ERROR!!!
@@ -908,7 +900,7 @@ describe('service.all() and next service.get()', () => {
         ];
         let received_author: Author;
 
-        let authors: DocumentCollection<Author> = await authorsService.all({ include: ['books'] }).toPromise();
+        let authors: DocumentCollection<Author> = await lastValueFrom(authorsService.all({ include: ['books'] }));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         expect(authors.data[0].relationships.books.data[0].attributes).toBeTruthy();
@@ -920,16 +912,15 @@ describe('service.all() and next service.get()', () => {
         let author_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await authorsService
-            .get(removed_author_id)
-            .pipe(
+        }> = await lastValueFrom(
+            authorsService.get(removed_author_id).pipe(
                 tap((author) => (received_author = author)),
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
 
         // @TODO: fix this error!!!
         expect(author_emits).toMatchObject(expected);
@@ -949,7 +940,7 @@ describe('service.all() and next service.get()', () => {
             { loaded: true, source: 'memory' } // emits with data received from server
         ];
 
-        let books: DocumentCollection = await booksService.all({ include: ['author'] }).toPromise();
+        let books: DocumentCollection = await lastValueFrom(booksService.all({ include: ['author'] }));
         expect(books.data[0].id).toBe('1');
         test_response_subject.complete();
         let http_request_spy = jest.spyOn(HttpClient.prototype, 'request');
@@ -957,9 +948,8 @@ describe('service.all() and next service.get()', () => {
         let book_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { include: ['author'], ttl: 1000 })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { include: ['author'], ttl: 1000 }).pipe(
                 map((emit) => {
                     expect(http_request_spy).not.toHaveBeenCalled();
                     // Chequeo seguro antes del expect
@@ -971,7 +961,7 @@ describe('service.all() and next service.get()', () => {
                 }),
                 toArray()
             )
-            .toPromise();
+        );
 
         expect(book_emits).toMatchObject(expected);
 
@@ -994,7 +984,7 @@ describe('service.all() and next service.get()', () => {
             { loaded: true, source: 'server' } // emits with data received from server
         ];
 
-        let book: Book = await booksService.get('1', { include: ['author'] }).toPromise();
+        let book: Book = await lastValueFrom(booksService.get('1', { include: ['author'] }));
         expect(book.id).toBe('1');
         test_response_subject.complete();
         // eslint-disable-next-line
@@ -1006,9 +996,8 @@ describe('service.all() and next service.get()', () => {
         let books_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .all({ include: ['author'], ttl: 1000 })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.all({ include: ['author'], ttl: 1000 }).pipe(
                 map((emit) => {
                     if (emit.loaded) {
                         // Chequeo seguro antes del expect
@@ -1025,7 +1014,7 @@ describe('service.all() and next service.get()', () => {
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         test_response_subject.complete();
 
         expect(books_emits).toMatchObject(expected);
@@ -1076,15 +1065,14 @@ describe('service.get()', () => {
         let book_emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1')
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1').pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
 
         expect(book_emits).toMatchObject(expected);
     });
@@ -1096,7 +1084,7 @@ describe('service.get()', () => {
             })
         );
         // caching resource
-        await booksService.get('1').toPromise();
+        await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
 
@@ -1111,15 +1099,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000 })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000 }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(0);
     });
@@ -1131,7 +1118,7 @@ describe('service.get()', () => {
         };
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1').toPromise();
+        await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(new HttpResponse({ body: body_resource }));
@@ -1148,15 +1135,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000, include: ['author'] })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000, include: ['author'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         // TODO: fix library
         expect(emits).toMatchObject(expected); // ERROR!!! [{ loaded: true, source: 'memory' }, { loaded: true, source: 'server' }]
         expect(http_request_spy).toHaveBeenCalledTimes(1);
@@ -1170,7 +1156,7 @@ describe('service.get()', () => {
         };
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await authorsService.get('555').toPromise();
+        await lastValueFrom(authorsService.get('555'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(new HttpResponse({ body: body_resource }));
@@ -1186,15 +1172,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await authorsService
-            .get('555', { ttl: 1000, include: ['books'] })
-            .pipe(
+        }> = await lastValueFrom(
+            authorsService.get('555', { ttl: 1000, include: ['books'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
     });
 
@@ -1203,7 +1188,7 @@ describe('service.get()', () => {
         body_resource.data.relationships = { author: { data: null } };
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1').toPromise();
+        await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
 
@@ -1219,9 +1204,8 @@ describe('service.get()', () => {
             loaded: boolean;
             source: SourceType;
             // eslint-disable-next-line max-lines
-        }> = await booksService
-            .get('1', { ttl: 1000, include: ['author'] })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000, include: ['author'] }).pipe(
                 tap((emit) => {
                     // expect(emit.data[0].relationships).toHaveProperty('author');
                 }),
@@ -1230,7 +1214,7 @@ describe('service.get()', () => {
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(0);
     });
@@ -1239,7 +1223,7 @@ describe('service.get()', () => {
         let body_resource: IDocumentResource = <IDocumentResource>TestFactory.getResourceDocumentData(Book, ['author']);
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1', { include: ['author'] }).toPromise();
+        await lastValueFrom(booksService.get('1', { include: ['author'] }));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
 
@@ -1254,9 +1238,8 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000, include: ['author'] })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000, include: ['author'] }).pipe(
                 map((emit) => {
                     // Chequeo previo antes de acceder a propiedades posiblemente undefined
                     if (
@@ -1272,7 +1255,7 @@ describe('service.get()', () => {
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(0);
     });
@@ -1283,7 +1266,7 @@ describe('service.get()', () => {
         body_resource.data.id = '1';
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1', { include: ['author'] }).toPromise();
+        await lastValueFrom(booksService.get('1', { include: ['author'] }));
         test_response_subject.complete();
 
         let cachememory: CacheMemory = CacheMemory.getInstance(); // kill only memory cache
@@ -1304,9 +1287,8 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000, include: ['author'] })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000, include: ['author'] }).pipe(
                 map((emit) => {
                     if (emit.source !== 'new') {
                         // Chequeo seguro antes del expect
@@ -1319,7 +1301,7 @@ describe('service.get()', () => {
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
         expect(http_request_spy).not.toHaveBeenCalled();
     });
@@ -1330,7 +1312,7 @@ describe('service.get()', () => {
         body_resource.data.relationships = { books: { data: [] } };
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await authorsService.get('556').toPromise();
+        await lastValueFrom(authorsService.get('556'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
 
@@ -1344,15 +1326,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await authorsService
-            .get('556', { ttl: 1000, include: ['books'] })
-            .pipe(
+        }> = await lastValueFrom(
+            authorsService.get('556', { ttl: 1000, include: ['books'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
     });
 
@@ -1361,7 +1342,7 @@ describe('service.get()', () => {
         (<IDataResource>body_resource.data).id = '1';
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1').toPromise();
+        await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(new HttpResponse({ body: body_resource }));
@@ -1382,15 +1363,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1')
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1').pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(1);
     });
@@ -1401,7 +1381,7 @@ describe('service.get()', () => {
 
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1').toPromise();
+        await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(new HttpResponse({ body: body_resource }));
@@ -1421,15 +1401,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000 })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000 }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         expect(emits).toMatchObject(expected);
         expect(http_request_spy).toHaveBeenCalledTimes(0);
     });
@@ -1440,7 +1419,7 @@ describe('service.get()', () => {
 
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        await booksService.get('1').toPromise();
+        await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(new HttpResponse({ body: body_resource }));
@@ -1460,15 +1439,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000, include: ['books'] })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000, include: ['books'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         // @TODO: fix library
         // expect(emits).toMatchObject(expected); // ERROR!!! [{ loaded: false, source: 'new' }, { loaded: true, source: 'server' }]
         expect(http_request_spy).toHaveBeenCalledTimes(1);
@@ -1480,7 +1458,7 @@ describe('service.get()', () => {
 
         test_response_subject.next(new HttpResponse({ body: body_resource }));
         // caching resource
-        let book: Book = await booksService.get('1').toPromise();
+        let book: Book = await lastValueFrom(booksService.get('1'));
         test_response_subject.complete();
         test_response_subject = new BehaviorSubject(new HttpResponse());
         test_response_subject.next(new HttpResponse({ body: body_resource }));
@@ -1504,15 +1482,14 @@ describe('service.get()', () => {
         let emits: Array<{
             loaded: boolean;
             source: SourceType;
-        }> = await booksService
-            .get('1', { ttl: 1000, include: ['books'] })
-            .pipe(
+        }> = await lastValueFrom(
+            booksService.get('1', { ttl: 1000, include: ['books'] }).pipe(
                 map((emit) => {
                     return { loaded: emit.loaded, source: emit.source };
                 }),
                 toArray()
             )
-            .toPromise();
+        );
         // @TODO: fix library
         // expect(emits).toMatchObject(expected); // ERROR!!! [{ loaded: false, source: 'new' }, { loaded: true, source: 'server' }]
         expect(http_request_spy).toHaveBeenCalledTimes(1);
@@ -1547,8 +1524,8 @@ describe('service.get()', () => {
             author: { data: { id: 'author_1', type: 'authors' } }
         };
         test_response_subject.next(new HttpResponse({ body: bookData }));
-        let book_clone: ClonedResource<Book> = await booksService.getClone('1').toPromise();
-        let original_book: Book = await booksService.get('1').toPromise();
+        let book_clone: ClonedResource<Book> = await lastValueFrom(booksService.getClone('1'));
+        let original_book: Book = await lastValueFrom(booksService.get('1'));
         expect(book_clone.source).toBe(original_book.source);
         expect(book_clone.loaded).toBe(original_book.loaded);
         expect(book_clone.attributes).toMatchObject(original_book.attributes);

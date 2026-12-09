@@ -1,4 +1,4 @@
-import { DocumentResource } from 'ngx-jsonapi';
+import { Resource } from 'ngx-jsonapi';
 import { Component, Input } from '@angular/core';
 
 @Component({
@@ -7,5 +7,5 @@ import { Component, Input } from '@angular/core';
     templateUrl: './resource-info.component.html'
 })
 export class ResourceInfoComponent {
-    @Input() public resource: DocumentResource;
+    @Input() public resource: Resource;
 }

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { NgxJsonapiModule, JSONAPI_RIPPER_SERVICE, JSONAPI_STORE_SERVICE, StoreService, JsonRipper } from 'ngx-jsonapi';
 
@@ -32,6 +32,16 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
+    declarations: [AppComponent],
+    bootstrap: [AppComponent],
+    imports: [
+        BrowserModule,
+        SharedModule,
+        RouterModule.forRoot(appRoutes, { useHash: true }),
+        NgxJsonapiModule.forRoot({
+            url: environment.api_saldo
+        })
+    ],
     providers: [
         {
             provide: JSONAPI_RIPPER_SERVICE,
@@ -43,18 +53,8 @@ const appRoutes: Routes = [
         },
         AuthorsService,
         BooksService,
-        PhotosService
-    ],
-    imports: [
-        BrowserModule,
-        HttpClientModule,
-        SharedModule,
-        RouterModule.forRoot(appRoutes, { useHash: true }),
-        NgxJsonapiModule.forRoot({
-            url: environment.api_saldo
-        })
-    ],
-    declarations: [AppComponent],
-    bootstrap: [AppComponent]
+        PhotosService,
+        provideHttpClient(withInterceptorsFromDi())
+    ]
 })
 export class AppModule {}

@@ -66,8 +66,7 @@ export class DexieDataProvider implements IDataProvider {
             return element.content;
         });
 
-        return DexieDataProvider.db.open().then(() => {
-            DexieDataProvider.db.table(table_name).bulkPut(items, keys);
-        });
+        await DexieDataProvider.db.open();
+        await DexieDataProvider.db.table(table_name).bulkPut(items, keys);
     }
 }

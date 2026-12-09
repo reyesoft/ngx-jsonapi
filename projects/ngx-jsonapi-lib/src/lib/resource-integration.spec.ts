@@ -1,7 +1,7 @@
 import { StoreService } from './sources/store.service';
 import { JsonRipper } from './services/json-ripper';
 import { ClassProvider, Injector } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, lastValueFrom } from 'rxjs';
 import { Book, BooksService } from './tests/factories/books.service';
 import { AuthorsService } from './tests/factories/authors.service';
 import { PhotosService } from './tests/factories/photos.service';
@@ -53,12 +53,9 @@ describe('Resource delete', () => {
         let httpClientDeleteSpy = jest.spyOn(HttpClient.prototype, 'request');
         test_response_subject.next(new HttpResponse({ body: { data: null } }));
         let book: Book = TestFactory.getBook('1');
-        await book
-            .delete()
-            .toPromise()
-            .then((data) => {
-                expect(httpClientDeleteSpy.mock.calls[httpClientDeleteSpy.mock.calls.length - 1][0]).toBe('DELETE');
-            });
+        await lastValueFrom(book.delete()).then((data) => {
+            expect(httpClientDeleteSpy.mock.calls[httpClientDeleteSpy.mock.calls.length - 1][0]).toBe('DELETE');
+        });
     });
 });
 

@@ -1,11 +1,12 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { JsonapiConfig } from '../jsonapi-config';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { tap, mapTo, share } from 'rxjs/operators';
 import { Observable, of, timer, Subject } from 'rxjs';
 
 import { Http } from './http.service';
 import { IDocumentData } from '../interfaces/document';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 class JsonapiConfigMock {
     public url: string = 'some-url';
@@ -22,8 +23,13 @@ describe('Http service', () => {
     };
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
-            imports: [HttpClientTestingModule],
-            providers: [Http, { provide: JsonapiConfig, useValue: JsonapiConfigMock }]
+            imports: [],
+            providers: [
+                Http,
+                { provide: JsonapiConfig, useValue: JsonapiConfigMock },
+                provideHttpClient(withInterceptorsFromDi()),
+                provideHttpClientTesting()
+            ]
         }).compileComponents();
     }));
     it('should create Http service', () => {

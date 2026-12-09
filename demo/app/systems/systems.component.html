@@ -7,12 +7,16 @@
             <th>Name</th>
         </tr>
     </thead>
-    <tr *ngFor="let systems of systems.data; trackBy: systems.trackBy">
-        <td>{{ systems.id }}</td>
+    @for (system of systems.data; track system.id) {
+    <tr>
+        <td>{{ system.id }}</td>
         <td>
-            <a [routerLink]="['/systems', systems.id]">{{ systems.attributes.name }}</a>
-            <code><small>{{ systems.source }}</small></code>
+            <a [routerLink]="['/systems', system.id]">{{ system.attributes.name }}</a>
+            <code
+                ><small>{{ system.source }}</small></code
+            >
         </td>
     </tr>
+    }
 </table>
 <demo-collection-paginator [collection]="systems"></demo-collection-paginator>
