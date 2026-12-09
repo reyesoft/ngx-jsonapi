@@ -2,15 +2,13 @@
     "root": true,
     "ignorePatterns": [
         "projects/**/*",
-        "e2e/**/*",
         "setup-jest.ts"
     ],
     "overrides": [
         {
             "files": [
                 "src/**/*.ts",
-                "demo/**/*.ts",
-                "build/**/*.ts"
+                "demo/**/*.ts"
             ],
             "parserOptions": {
                 "project": [
