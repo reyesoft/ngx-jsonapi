@@ -3,7 +3,7 @@ import { JsonRipperFake } from './services/json-ripper-fake';
 import { NgModule, ModuleWithProviders, Optional, SkipSelf } from '@angular/core';
 import { CommonModule } from '@angular/common';
 // import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 import { Core as JsonapiCore, JSONAPI_RIPPER_SERVICE, JSONAPI_STORE_SERVICE } from './core';
 import { Http as JsonapiHttp } from './sources/http.service';
@@ -17,7 +17,7 @@ import { JsonRipper } from './services/json-ripper';
 import { StoreService } from './sources/store.service';
 
 @NgModule({
-    imports: [CommonModule, HttpClientModule],
+    imports: [CommonModule],
     providers: [
         JsonapiCore,
         {
@@ -29,7 +29,8 @@ import { StoreService } from './sources/store.service';
             useClass: StoreFakeService
         },
         JsonapiConfig, // Need this here for testing
-        JsonapiHttp
+        JsonapiHttp,
+        provideHttpClient(withInterceptorsFromDi())
     ]
 })
 export class NgxJsonapiModule {
