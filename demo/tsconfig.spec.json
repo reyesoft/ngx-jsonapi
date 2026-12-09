@@ -1,19 +1,10 @@
 {
+    "extends": "./tsconfig.app.json",
     "compilerOptions": {
-        "strict": false,
-        "sourceMap": true,
-        "declaration": false,
-        "moduleResolution": "node",
-        "experimentalDecorators": true,
-        "lib": ["es2017", "dom"],
         "outDir": "../out-tsc/spec",
-        "module": "commonjs",
-        "target": "es6",
-        "types": ["jest"],
-        "rootDir": "../",
-        "paths": {
-            "ngx-jsonapi": ["../src"]
-        }
+        "esModuleInterop": true,
+        "types": ["jest", "node"]
     },
-    "include": ["**/*.spec.ts"]
+    "files": [],
+    "include": ["**/*.spec.ts", "**/*.d.ts"]
 }

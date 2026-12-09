@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { AuthorsService } from '../authors.service';
+import { BooksService } from '../../books/books.service';
 import { AuthorsComponent } from './authors.component';
 import { NgxJsonapiModule } from 'ngx-jsonapi';
 
@@ -13,7 +14,7 @@ describe('AuthorsComponent', () => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule, NgxJsonapiModule],
             declarations: [AuthorsComponent],
-            providers: [AuthorsService]
+            providers: [AuthorsService, BooksService]
         }).compileComponents();
     }));
 

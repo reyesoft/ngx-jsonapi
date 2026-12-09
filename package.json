@@ -4,7 +4,7 @@
   "scripts": {
     "build": "yarn build:jsonapi",
     "lint": "eslint . --ext .ts,.html",
-    "test": "yarn test:lib",
+    "test": "yarn test:lib && yarn test:demo",
     "test:all": "yarn test:lib && yarn build && yarn test:demo",
     "test:lib": "jest --config ./jest.lib.config.js",
     "test:demo": "jest --config ./jest.demo.config.js",
@@ -70,11 +70,6 @@
     "type": "git",
     "url": "https://github.com/reyesoft/ngx-jsonapi"
   },
-  "resolutions": {
-    "minimatch": "9.0.0",
-    "jest-environment-jsdom": "27.4.6",
-    "esbuild-wasm": "0.14.54"
-  },
   "devDependencies": {
     "@angular-devkit/build-angular": "^22.3.0",
     "@angular-eslint/builder": "^22.8.0",
@@ -94,7 +89,7 @@
     "@angular/platform-server": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@types/faker": "4.1.5",
-    "@types/jest": "29.5.10",
+    "@types/jest": "30.0.0",
     "@types/node": "12.11.1",
     "@typescript-eslint/eslint-plugin": "6",
     "@typescript-eslint/parser": "6",
@@ -107,16 +102,16 @@
     "eslint-plugin-prettier": "5.0.0",
     "eslint-plugin-rxjs": "5.0.0",
     "eslint-plugin-unicorn": "48.0.1",
-    "fake-indexeddb": "4",
+    "fake-indexeddb": "6.2.9",
     "faker": "4.1.0",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
-    "jest-preset-angular": "13.1.1",
+    "jest-preset-angular": "17.0.3",
     "lint-staged": "7.2.2",
     "ng-packagr": "^22.3.0",
     "prettier": "3.0.0",
     "reyesoft-ci": "2.0.0",
-    "ts-jest": "29.1.1",
+    "ts-jest": "29.4.15",
     "typescript": "6.0.3",
     "zone.js": "~0.15.1"
   },

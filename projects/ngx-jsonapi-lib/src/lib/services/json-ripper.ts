@@ -42,7 +42,7 @@ export class JsonRipper implements IRipper {
             }
 
             const relationship: any = stored_resource.data.relationships[relationship_alias].data;
-            if (relationship instanceof Array) {
+            if (Array.isArray(relationship)) {
                 relationship.forEach((related_resource) => {
                     included_keys.push(JsonRipper.getResourceKey(related_resource));
                 });
@@ -84,7 +84,7 @@ export class JsonRipper implements IRipper {
                 }
 
                 const relationship: any = resource.data.relationships[relationship_alias].data;
-                if (relationship instanceof Array) {
+                if (Array.isArray(relationship)) {
                     relationship.forEach((related_resource) => {
                         included_keys.push(JsonRipper.getResourceKey(related_resource));
                     });
@@ -110,9 +110,11 @@ export class JsonRipper implements IRipper {
         return <Promise<Array<ICacheableDocumentResource>>>this.dataProvider.getElements(keys, 'elements');
     }
 
-    public saveCollection(url: string, collection: DocumentCollection, include: Array<string> = []): void {
-        this.dataProvider.saveElements(JsonRipper.collectionToElement(url, collection), 'collections');
-        this.dataProvider.saveElements(JsonRipper.collectionResourcesToElements(collection, include), 'elements');
+    public async saveCollection(url: string, collection: DocumentCollection, include: Array<string> = []): Promise<void> {
+        await Promise.all([
+            this.dataProvider.saveElements(JsonRipper.collectionToElement(url, collection), 'collections'),
+            this.dataProvider.saveElements(JsonRipper.collectionResourcesToElements(collection, include), 'elements')
+        ]);
     }
 
     public async saveResource(resource: Resource, include: Array<any> = []): Promise<void> {
