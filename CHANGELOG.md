@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   Migrate to Angular 22, TypeScript 6 and rxjs 7. Peer dependencies now require Angular `^22.0.0`; consumers on Angular 16/17 must stay on 2.4.x.
+-   `dexie` peer dependency `^4.0.0` (was `^2.0.4`) and `lodash-es` `^4.17.21`.
+-   Node `^22.22.3 || >=24` is required to build the project.
+
+### Fixed
+
+-   `JsonRipper` waits for IndexedDB writes: `saveResource`/`saveCollection` could resolve before the data was stored.
+-   Security vulnerabilities in dependencies (`yarn audit` reports 0).
+
+### Removed
+
+-   Legacy rollup build, Protractor e2e, gh-pages release, coveralls/nyc and lint-staged config, which were no longer working.
+
 ## [2.4.0] - 2025-08-15
 
 -   Migrate to angular 17
